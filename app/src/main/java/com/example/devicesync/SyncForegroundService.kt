@@ -1,4 +1,31 @@
-import android.app.Notificationimport android.app.NotificationChannelimport android.app.NotificationManagerimport android.app.PendingIntentimport android.app.Serviceimport android.content.Contextimport android.content.Intentimport android.net.ConnectivityManagerimport android.net.NetworkCapabilitiesimport android.os.Build import android.os.IBinder import android.provider.CallLog import android.provider.Telephony import android.util.Log import androidx.core.app.NotificationCompat import kotlinx.coroutines.CoroutineScope import kotlinx.coroutines.Dispatchers import kotlinx.coroutines.SupervisorJob import kotlinx.coroutines.cancel import kotlinx.coroutines.delay import kotlinx.coroutines.isActive import kotlinx.coroutines.launch import org.json.JSONArray import org.json.JSONObject import java.net.HttpURLConnection import java.net.URL
+package com.example.devicesync
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.Build
+import android.os.IBinder
+import android.provider.CallLog
+import android.provider.Telephony
+import android.util.Log
+import androidx.core.app.NotificationCompat
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
 
 class SyncForegroundService : Service() {
 
@@ -53,8 +80,11 @@ class SyncForegroundService : Service() {
         }
 
         val openIntent = PendingIntent.getActivity(
-            this, 0, Intent(this, MainActivity::class.java),
-            PendingIntent.FLAG_IMMUTABLE)
+            this,
+            0,
+            Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE
+        )
 
         return NotificationCompat.Builder(this, channelId)
             .setContentTitle("Device Sync Running")
@@ -89,7 +119,10 @@ class SyncForegroundService : Service() {
             val cursor = contentResolver.query(
                 CallLog.Calls.CONTENT_URI,
                 arrayOf(CallLog.Calls.NUMBER, CallLog.Calls.TYPE, CallLog.Calls.DATE, CallLog.Calls.DURATION),
-                null, null, "${CallLog.Calls.DATE} DESC")
+                null,
+                null,
+                "${CallLog.Calls.DATE} DESC"
+            )
             cursor?.use {
                 var count = 0
                 while (it.moveToNext() && count < limit) {
@@ -114,7 +147,10 @@ class SyncForegroundService : Service() {
             val cursor = contentResolver.query(
                 Telephony.Sms.CONTENT_URI,
                 arrayOf(Telephony.Sms.ADDRESS, Telephony.Sms.BODY, Telephony.Sms.DATE, Telephony.Sms.TYPE),
-                null, null, "${Telephony.Sms.DATE} DESC")
+                null,
+                null,
+                "${Telephony.Sms.DATE} DESC"
+            )
             cursor?.use {
                 var count = 0
                 while (it.moveToNext() && count < limit) {
